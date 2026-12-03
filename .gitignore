@@ -1,0 +1,6 @@
+# Local notes and working drafts
+.scratch/
+
+# Build outputs (build.ps1 / release.ps1)
+build/
+out/
