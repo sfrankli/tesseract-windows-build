@@ -1,0 +1,30 @@
+# Fixed line endings, whatever core.autocrlf is set to, so every checkout gives the same
+# bytes. This matters for hashes: tests/installer-check.json records install.ps1's SHA-256,
+# and the overlay port and triplet feed vcpkg's ABI hashes.
+
+# Default: normalise text, check out with LF.
+*               text=auto eol=lf
+
+# Windows scripts: CRLF.
+*.ps1           text eol=crlf
+*.psm1          text eol=crlf
+*.psd1          text eol=crlf
+*.bat           text eol=crlf
+*.cmd           text eol=crlf
+
+# vcpkg port files: LF, as in upstream vcpkg (patches must apply byte for byte).
+*.patch         text eol=lf
+*.diff          text eol=lf
+*.cmake         text eol=lf
+
+# Test fixtures and other binary files: never touch.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.tif           binary
+*.tiff          binary
+*.gif           binary
+*.webp          binary
+*.jp2           binary
+*.traineddata   binary
+*.zip           binary

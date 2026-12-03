@@ -1,0 +1,57 @@
+{
+  "$comment": "tesseract-windows-build overlay port template, from microsoft/vcpkg 693ddcaf46f18fa9db0ace1ff4a1b764630fc626. Changed: version is a placeholder filled by build.ps1. See portfile.cmake header.",
+  "name": "tesseract",
+  "version": "@TESSERACT_VERSION@",
+  "description": "An OCR Engine that was developed at HP Labs between 1985 and 1995... and now at Google.",
+  "homepage": "https://github.com/tesseract-ocr/tesseract",
+  "license": "Apache-2.0",
+  "supports": "!uwp",
+  "dependencies": [
+    {
+      "name": "cpu-features",
+      "platform": "android"
+    },
+    "leptonica",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "default-features": [
+    "curl",
+    "libarchive"
+  ],
+  "features": {
+    "curl": {
+      "description": "Support reading images from URLs via libcurl",
+      "dependencies": [
+        {
+          "name": "curl",
+          "default-features": false
+        }
+      ]
+    },
+    "libarchive": {
+      "description": "Support reading traineddata from archives via libarchive",
+      "dependencies": [
+        {
+          "name": "libarchive",
+          "default-features": false
+        }
+      ]
+    },
+    "training-tools": {
+      "description": "build training tools",
+      "dependencies": [
+        "cairo",
+        "fontconfig",
+        "icu",
+        "pango"
+      ]
+    }
+  }
+}

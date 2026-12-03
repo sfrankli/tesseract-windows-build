@@ -672,7 +672,7 @@ Nothing at the moment.
 
 | Task | Done when |
 |---|---|
-| T1. Scaffold: README (what, download, verify incl. `gh release verify-asset`, run the installer incl. `Unblock-File`, exit codes, `tesseract-windows-build.json` format (section 6.1), rebuild, both runbooks), Apache-2.0 LICENSE, `.gitignore` (`.scratch/`, `build/`, `out/`) | committed and pushed to `main` |
+| T1. Scaffold: README (what, download, verify incl. `gh release verify-asset`, run the installer incl. `Unblock-File`, exit codes, `tesseract-windows-build.json` format (section 6.1), rebuild, both runbooks), Apache-2.0 LICENSE, `.gitignore` (`.scratch/`, `build/`, `out/`), `.gitattributes` (fixed line endings: `*.ps1` CRLF, port files LF, images binary, so every checkout has the same bytes and `install.ps1`'s recorded SHA-256 holds) | committed and pushed to `main` |
 | T2. Template port, triplet, `build.ps1` (incl. `-ComputeSha`, `subst`, binary cache off, tessdata download); `versions/5.5.5.json` with the SHA-512 from `-ComputeSha` | local build: `tesseract --version` shows 5.5.5; `dumpbin /dependents` has no `VCOMP140.dll` |
 | T3. Packaging (incl. `tesseract-windows-build.json`, section 6.1) + `verify.ps1` checks 1–8, fixtures, licence allowlist, `url-allowlist.txt` (each entry traced to its source), reproducible build via `git worktree` | local zip (from `out\`) passes checks 1–8, including `-Reproduce` against the zip's own exe; **and** `-Reproduce` fails on a tampered copy of that zip (see below) |
 | T4. `install.ps1` (section 7) + verify check 9 on the owner's laptop (D16) | all installer scenarios pass; `tests/installer-check.json` committed with the tested `install.ps1`'s SHA-256 |
