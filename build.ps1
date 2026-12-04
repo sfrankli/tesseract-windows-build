@@ -94,7 +94,7 @@ $pin = $pinText | ConvertFrom-Json
 function Get-PinField([object]$Object, [string]$Path) {
     $value = $Object
     foreach ($part in $Path.Split('.')) {
-        if ($null -eq $value -or -not ($value.PSObject.Properties.Name -contains $part)) {
+        if ($null -eq $value -or $null -eq $value.PSObject.Properties[$part]) {
             throw "Pin file field '$Path' is missing"
         }
         $value = $value.$part

@@ -202,7 +202,7 @@ try {
     if ($sbomPorts.Count -eq 0) { Add-Failure 5 'no SBOM files' }
     foreach ($p in $sbomPorts) { if ($licPorts -notcontains $p) { Add-Failure 5 "linked port '$p' has an SBOM but no licence file" } }
     foreach ($p in $licPorts) { if ($sbomPorts -notcontains $p) { Add-Failure 5 "licence file for '$p' but no SBOM" } }
-    $allowedPorts = @($allow.ports.PSObject.Properties.Name)
+    $allowedPorts = @($allow.ports.PSObject.Properties | ForEach-Object { $_.Name })
     foreach ($p in $licPorts) {
         $hash = Get-Sha256 (Join-Path $licDir "$p.txt")
         if ($allowedPorts -notcontains $p) { Add-Failure 5 "port '$p' is not on licenses-allowlist.json (licence file SHA-256 $hash): read it and add it" ; continue }
@@ -251,7 +251,7 @@ try {
     if ($meta.version -cne [string]$pin.tesseract.version) { Add-Failure 6 "version '$($meta.version)' doesn't match the pin" }
     if (-not ($meta.revision -is [int] -or $meta.revision -is [long]) -or $meta.revision -ne $pin.revision) { Add-Failure 6 "revision '$($meta.revision)' doesn't match the pin ($($pin.revision))" }
     [string[]]$expectInstalled = Select-InstalledFiles ($files | Where-Object { $_ -cne 'tesseract-windows-build.json' })
-    $listed = @($meta.files.PSObject.Properties.Name)
+    $listed = @($meta.files.PSObject.Properties | ForEach-Object { $_.Name })
     foreach ($rel in $expectInstalled) { if ($listed -cnotcontains $rel) { Add-Failure 6 "tesseract-windows-build.json doesn't list $rel" } }
     foreach ($rel in $listed) {
         if ($expectInstalled -cnotcontains $rel) { Add-Failure 6 "tesseract-windows-build.json lists $rel, which isn't an installed file in the zip"; continue }
