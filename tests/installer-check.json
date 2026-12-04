@@ -1,0 +1,38 @@
+{
+  "$comment": "Result of verify check 9, the installer test matrix (docs/spec/SPEC.md section 9), run by the owner on their laptop (D16). release.ps1 refuses to release a zip whose install.ps1 has a different SHA-256: run check 9 again on a changed installer and update this file.",
+  "install_ps1_sha256": "4ef2772f765e36c64607ea9fe50f2e8db2188efd6e5881533f3acca14f487e0d",
+  "date": "2026-12-04",
+  "machine": "Owner's laptop, Windows 11 Home, Windows PowerShell 5.1, elevated",
+  "tested_from": {
+    "zip": "tesseract-5.5.5-1-win-x64.zip",
+    "zip_sha256": "3a877101d89a1c57e69c2d7234e0e3e57bab1b95e14a2bcc3b5b6a166280c796",
+    "repo_commit": "c225f85b47e6c0788fc97f6e08b0410a016731f1",
+    "downgrade_test_zip": "tesseract-5.5.5-2-win-x64.zip (local test build, revision 2, not released)",
+    "downgrade_test_zip_sha256": "d7d3d6a81274d8d7112718f89abfaf7990515cd41a55a603d42ac44c50563006"
+  },
+  "result": "passed",
+  "scenarios": [
+    { "case": "not elevated", "expected_exit": 2, "result": "passed" },
+    { "case": "prompt answered n, UB Mannheim 5.5.3 untouched", "expected_exit": 3, "result": "passed" },
+    { "case": "tampered file in the zip, UB Mannheim 5.5.3 untouched", "expected_exit": 4, "result": "passed" },
+    { "case": "tesseract.exe running from the UB Mannheim folder, nothing changed", "expected_exit": 5, "result": "passed" },
+    { "case": "9.1 upgrade over UB Mannheim 5.5.3 (winget): NSIS run with _?= and waited for, registry key gone, machine PATH = before + our entry", "expected_exit": 0, "result": "passed" },
+    { "case": "9.2 same version re-run: already installed, check runs", "expected_exit": 0, "result": "passed" },
+    { "case": "9.2 machine-PATH entry removed by hand: put back", "expected_exit": 0, "result": "passed" },
+    { "case": "9.2 one installed file changed: detected and reinstalled", "expected_exit": 0, "result": "passed" },
+    { "case": "user-level TESSDATA_PREFIX to another existing folder: warning, check passes", "expected_exit": 0, "result": "passed" },
+    { "case": "9.3 revision 1 -> 2 upgrade, then downgrade to revision 1", "expected_exit": 0, "result": "passed" },
+    { "case": "copy fails partway (tesseract.exe held open after the prompt): no marker left", "expected_exit": 9, "result": "passed" },
+    { "case": "next run after the failed copy: reinstalls cleanly", "expected_exit": 0, "result": "passed" },
+    { "case": "9.4 -Uninstall from the installed copy: files and PATH entry gone, machine PATH identical to before", "expected_exit": 0, "result": "passed" },
+    { "case": "9.5 fresh install from a window opened before it, with UB's user-PATH entry removed", "expected_exit": 0, "result": "passed" }
+  ],
+  "observed": [
+    "UB Mannheim's NSIS uninstaller leaves tesseract-uninstall.exe in the folder (listed by the installer) and leaves its user-PATH entry for C:\\Program Files\\Tesseract-OCR.",
+    "The owner's machine PATH ends with ';'; the installer appends without doubling it and keeps REG_EXPAND_SZ and %SystemRoot% entries."
+  ],
+  "not_tested": [
+    "UB Mannheim installed through Chocolatey (no such install on this laptop)",
+    "UB Mannheim installed in a folder other than C:\\Program Files\\Tesseract-OCR"
+  ]
+}
