@@ -511,7 +511,20 @@ function Invoke-Install {
             $ubEntry | Add-Member -NotePropertyName Uninstaller -NotePropertyValue $uninstaller
         }
         if ($state -eq 'none' -and (Test-Path -LiteralPath (Join-Path $InstallDir 'tesseract.exe'))) {
-            Stop-Install 6 "$InstallDir contains a tesseract.exe that wasn't installed by this installer, UB Mannheim's or Chocolatey. Remove it by hand, then run this again. Nothing was changed."
+            # No marker: either an install of ours that failed partway (the marker is deleted
+            # first and written last, SPEC 7.2), recognised by our BUILDINFO.txt, or something
+            # unknown, which isn't overwritten.
+            $bi = Join-Path $InstallDir 'BUILDINFO.txt'
+            $firstLine = ''
+            if (Test-Path -LiteralPath $bi -PathType Leaf) { $firstLine = [string](Get-Content -LiteralPath $bi -TotalCount 1) }
+            if ($firstLine.StartsWith('tesseract-windows-build ')) {
+                $state = 'ours'
+                $oldFolder = $InstallDir
+                $notes += "An earlier install of this build into $InstallDir didn't finish (no $MarkerName): reinstalling in place."
+            }
+            else {
+                Stop-Install 6 "$InstallDir contains a tesseract.exe that wasn't installed by this installer, UB Mannheim's or Chocolatey. Remove it by hand, then run this again. Nothing was changed."
+            }
         }
     }
 
