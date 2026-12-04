@@ -547,25 +547,29 @@ function Invoke-Install {
             Write-Info "Tesseract $label (this build) is already installed in $InstallDir, and its files are intact."
         }
         'ours' {
-            $from = if ((Get-MarkerSchema $oldMarker) -eq $KnownSchema) { "$($oldMarker.version) (revision $($oldMarker.revision))" } else { 'unknown version' }
-            $direction = 'Replace'
-            if ((Get-MarkerSchema $oldMarker) -eq $KnownSchema) {
+            $markerOk = (Get-MarkerSchema $oldMarker) -eq $KnownSchema
+            $question = "Reinstall Tesseract $label in place?"
+            if ($markerOk) {
+                Write-Info "Tesseract $($oldMarker.version) (revision $($oldMarker.revision)), installed by this installer (tesseract-windows-build), in $InstallDir."
                 $cmp = ([version]$version).CompareTo([version][string]$oldMarker.version)
                 if ($cmp -eq 0) { $cmp = $revision.CompareTo([int]$oldMarker.revision) }
-                if ($cmp -gt 0) { $direction = 'Upgrade' } elseif ($cmp -lt 0) { $direction = 'Downgrade' }
-            }
-            Write-Info "Tesseract $from, installed by this installer (tesseract-windows-build), in $InstallDir."
-            $kept = @()
-            $listed = @((Get-MarkerFiles $oldMarker) | ForEach-Object { $_[0] })
-            $td = Join-Path $InstallDir 'tessdata'
-            if (Test-Path -LiteralPath $td) {
-                foreach ($f in @(Get-ChildItem -LiteralPath $td -Recurse -File -Force)) {
-                    $rel = 'tessdata/' + $f.FullName.Substring($td.Length + 1).Replace('\', '/')
-                    if ($listed -notcontains $rel) { $kept += $rel }
+                if ($cmp -gt 0) { $question = "Upgrade to Tesseract $label in place?" }
+                elseif ($cmp -lt 0) { $question = "Downgrade to Tesseract $label in place?" }
+                # Files the user added to tessdata\ (e.g. languages) are left alone; say so.
+                $kept = @()
+                $listed = @((Get-MarkerFiles $oldMarker) | ForEach-Object { $_[0] })
+                $td = Join-Path $InstallDir 'tessdata'
+                if (Test-Path -LiteralPath $td) {
+                    foreach ($f in @(Get-ChildItem -LiteralPath $td -Recurse -File -Force)) {
+                        $rel = 'tessdata/' + $f.FullName.Substring($td.Length + 1).Replace('\', '/')
+                        if ($listed -notcontains $rel) { $kept += $rel }
+                    }
                 }
+                if ($kept.Count -gt 0) { Write-Info "Files in tessdata\ that aren't part of it are kept: $($kept -join ', ')" }
             }
-            if ($kept.Count -gt 0) { Write-Info "Files in tessdata\ that aren't part of it are kept: $($kept -join ', ')" }
-            $question = "$direction to Tesseract $label in place?"
+            else {
+                Write-Info "Tesseract of an unknown version, installed by this installer (tesseract-windows-build), in $InstallDir. Its $MarkerName is missing or unreadable, so the version isn't known."
+            }
         }
         { $_ -in 'ub', 'choco' } {
             if ($state -eq 'choco') {
