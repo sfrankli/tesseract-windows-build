@@ -1,0 +1,15 @@
+# Reviewed strings in tesseract.exe that contain http:// or https:// (verify check 3,
+# docs/spec/SPEC.md section 9). One exact string per line, as extracted (ASCII or UTF-16),
+# each preceded by a comment naming its source. A string not listed here fails the check
+# until a human reads it and adds it. These are XML namespace/schema identifiers written
+# into hOCR/ALTO/PAGE output: data, not network access (check 3 part 1 covers that).
+# Reviewed 2026-12-04, Tesseract 5.5.5, vcpkg 693ddcaf46f18fa9db0ace1ff4a1b764630fc626.
+
+# tesseract src/api/hocrrenderer.cpp:491 (hOCR DOCTYPE)
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+# tesseract src/api/hocrrenderer.cpp:492 (hOCR root element)
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+# tesseract src/api/altorenderer.cpp:91-94 (ALTO root element)
+<alto xmlns="http://www.loc.gov/standards/alto/ns-v3#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v3# http://www.loc.gov/alto/v3/alto-3-0.xsd">
+# tesseract src/api/pagerenderer.cpp:682-689 (PAGE root element)
+<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15 http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15/pagecontent.xsd">

@@ -223,8 +223,31 @@ vcpkg; your machine's vcpkg isn't used.
 
 ```powershell
 .\build.ps1 -Version 5.5.5                 # build, package and verify; zip goes to out\
-.\verify.ps1 out\<zip> -Reproduce          # rebuild from a second checkout, compare the exe byte for byte
+.\verify.ps1 out\<zip>                     # checks 1-6 and 8 (build.ps1 runs this itself)
+.\verify.ps1 out\<zip> -Reproduce          # also check 7: rebuild from a second checkout, compare the exe byte for byte
 ```
+
+`verify.ps1` checks (exit 0 = all passed, 1 = a check failed):
+
+1. `tesseract --version` shows the pinned Tesseract and Leptonica, no libcurl/libarchive.
+2. `dumpbin /dependents` lists only Windows system DLLs.
+3. No networking DLL imports and no networking DLL/API names in the exe; every `http(s)://`
+   string in it is on the reviewed [`url-allowlist.txt`](url-allowlist.txt); no build date
+   in `__DATE__`/`__TIMESTAMP__` form.
+4. OCR of every image in `tests/fixtures/` (PNG, JPEG, TIFF uncompressed/JPEG/Deflate, GIF,
+   WebP, JPEG 2000) and the zip's `test/smoke.png`, in `txt` and `tsv` output.
+5. Every linked library has a licence file and SBOM, and each licence text matches the
+   reviewed hash in `licenses-allowlist.json`. A new library or changed text fails until a
+   person reads it and updates the list.
+6. Language data matches the pin; `MANIFEST.sha256` and `tesseract-windows-build.json`
+   match the files.
+7. With `-Reproduce`: needs a clean git tree at the commit the zip was built from. Rebuilds
+   in a temporary `git worktree` and compares the rebuilt `tesseract.exe` with the zip's.
+8. Reports the exe and zip sizes.
+
+`tests\make-tampered-zip.ps1 <zip> <out zip>` makes a copy whose exe differs by one header
+byte, with the manifest and JSON hashes updated to match. `verify.ps1 <out zip> -Reproduce`
+must fail at check 7: this proves the comparison really uses the shipped exe.
 
 - `build.ps1` maps the repo's `build\` folder to a fixed drive letter (default `T:`,
   change it with `-Drive`) so compiled-in paths are the same on every machine. The letter
@@ -260,4 +283,13 @@ libwebp, …) in a released build:
 ## Licence
 
 The scripts in this repo are licensed under [Apache-2.0](LICENSE). The binaries in a
-release keep their upstream licences; each zip includes them under `licenses/`.
+release keep their upstream licences; each zip includes them under `licenses/`. All are
+permissive (Apache-2.0, BSD, MIT, 0BSD, zlib/libpng/libtiff-style); the reviewed list is
+[`licenses-allowlist.json`](licenses-allowlist.json).
+
+`tesseract.exe` statically links libjpeg-turbo, whose IJG licence asks anyone distributing
+it to state in their product documentation: **"This software is based in part on the work
+of the Independent JPEG Group."**
+
+The test images in `tests/fixtures/` come from Tesseract's test data (Apache-2.0); see
+[`tests/fixtures/README.md`](tests/fixtures/README.md).

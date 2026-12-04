@@ -176,8 +176,10 @@ to that version). The build never trusts a hash it computed itself.
   checkout folder** and compares the new `tesseract.exe` byte for byte with the one **inside
   the zip** (the exe that ships, not a third throwaway build):
   1. Require a clean git tree, and require that the zip's `BUILDINFO.txt` commit equals
-     `HEAD`. Refuse a zip path under the `subst` drive (it must be a real path, e.g. the
-     `out\` copy from section 5.4 step 7).
+     `HEAD` and that it says the zip was built from a clean tree (`build.ps1` records
+     `Repo tree: clean|dirty`). Refuse a zip path under the `subst` drive (it must be a
+     real path, e.g. the `out\` copy from section 5.4 step 7). The rebuild uses the drive
+     letter recorded in `BUILDINFO.txt` (`Subst drive:`).
   2. **Before any rebuild**, extract the zip's `tesseract.exe` to a fresh temp folder
      (outside the repo and outside the `subst` drive) and record its SHA-256. This copy is
      the reference; the zip isn't opened again during the check.
@@ -190,6 +192,8 @@ to that version). The build never trusts a hash it computed itself.
   5. Compare the rebuilt exe byte for byte with the reference copy from step 2, and check
      the reference copy still has the SHA-256 recorded in step 2. Then remove the worktree
      (`git worktree remove --force`) and the reference temp folder, on success or failure.
+     If the worktree can't be removed (e.g. `mspdbsrv.exe` still holds a file), warn and
+     print the command to remove it later; that doesn't fail the check.
   Run it before every release (`release.ps1` does, section 10).
 - **Build-date scan** (part of verify check 3): two builds on the same day can't catch
   `__DATE__`/`__TIME__`/`__TIMESTAMP__`, and `/Brepro` doesn't remove them. `build.ps1`

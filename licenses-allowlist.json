@@ -1,0 +1,50 @@
+{
+  "$comment": "Reviewed licences of every linked vcpkg port (verify check 5, docs/spec/SPEC.md section 9). Each entry: the licence a human read in the copyright file, and that file's SHA-256. A new port or a changed hash fails the check until someone reads the new text and updates this list. 'tessdata' is the language data's LICENSE from the pinned tessdata commit.",
+  "reviewed": "2026-12-04, vcpkg 693ddcaf46f18fa9db0ace1ff4a1b764630fc626, Tesseract 5.5.5",
+  "ports": {
+    "giflib": {
+      "license": "MIT",
+      "sha256": "ed5d90cb4a041bddad679470a071302ab05ae5d0ec2cf8f9c97ad7b2708751e6"
+    },
+    "leptonica": {
+      "license": "BSD-2-Clause",
+      "sha256": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806"
+    },
+    "libjpeg-turbo": {
+      "license": "IJG AND BSD-3-Clause (binary distribution must state: 'This software is based in part on the work of the Independent JPEG Group.')",
+      "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579"
+    },
+    "liblzma": {
+      "license": "0BSD (the library; the notice's GPL/LGPL parts cover xz command-line tools and build scripts, which aren't built)",
+      "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8"
+    },
+    "libpng": {
+      "license": "libpng-2.0",
+      "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+    },
+    "libwebp": {
+      "license": "BSD-3-Clause",
+      "sha256": "050b5ba2c8eb0bd3b996e12ef79312a1c62237f2de1b3c609843f00bb74744f3"
+    },
+    "openjpeg": {
+      "license": "BSD-2-Clause",
+      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6"
+    },
+    "tesseract": {
+      "license": "Apache-2.0",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "tiff": {
+      "license": "libtiff (plus the original BSD-style notice for tif_lzw.c)",
+      "sha256": "0e27c2382d7b8147972bbb746e04059a1152c8d0fda9d03ef1399d1a433c4ade"
+    },
+    "zlib": {
+      "license": "Zlib",
+      "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+    }
+  },
+  "tessdata": {
+    "license": "Apache-2.0",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+}
