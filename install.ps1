@@ -541,7 +541,7 @@ function Invoke-Install {
     switch ($state) {
         'none' {
             Write-Info 'No Tesseract installed.'
-            $question = "Install Tesseract $label into $InstallDir?"
+            $question = "Install Tesseract $label into ${InstallDir}?"
         }
         'same' {
             Write-Info "Tesseract $label (this build) is already installed in $InstallDir, and its files are intact."
@@ -590,7 +590,7 @@ function Invoke-Install {
             else {
                 Write-Info '  Its uninstall registry entry is already gone; only the Chocolatey record will be cleared.'
             }
-            $question = "Remove it and install $label?"
+            $question = "Remove it and install ${label}?"
         }
     }
     foreach ($n in $notes) { Write-Info $n }
