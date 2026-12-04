@@ -11,9 +11,8 @@ Each GitHub Release carries one zip that serves two consumers:
 2. **The downstream application's build**: it bundles `tesseract.exe` and the language
    data from that install (or from the zip) into its own Windows installer.
 
-> **Status:** under construction. No release has been published yet; the first will be
-> `v5.5.5-1` (Tesseract 5.5.5, Leptonica 1.87.0). The design is in
-> [`docs/spec/SPEC.md`](docs/spec/SPEC.md).
+> **Status:** the first release is `v5.5.5-1` (Tesseract 5.5.5, Leptonica 1.87.0). The
+> design is in [`docs/spec/SPEC.md`](docs/spec/SPEC.md).
 
 ## What the build is
 
@@ -245,6 +244,10 @@ vcpkg; your machine's vcpkg isn't used.
    in a temporary `git worktree` and compares the rebuilt `tesseract.exe` with the zip's.
 8. Reports the exe and zip sizes.
 
+**Size baseline** (check 8), from the first release `v5.5.5-1`: `tesseract.exe` 5,500,928
+bytes (5.2 MB), zip about 8.9 million bytes (8.5 MB). A big jump in a later build means something unexpected
+was linked.
+
 `tests\make-tampered-zip.ps1 <zip> <out zip>` makes a copy whose exe differs by one header
 byte, with the manifest and JSON hashes updated to match. `verify.ps1 <out zip> -Reproduce`
 must fail at check 7: this proves the comparison really uses the shipped exe.
@@ -257,6 +260,27 @@ must fail at check 7: this proves the comparison really uses the shipped exe.
   `tesseract.exe` from a release's pin file, build from the release's commit with the same
   MSVC toolset and Windows SDK. (They're recorded, not enforced: other versions still build,
   just not identically.)
+
+## Releasing (maintainer)
+
+Releases are built on the maintainer's Windows laptop, never in CI.
+
+```powershell
+.\release.ps1 -Version 5.5.5                     # build, verify -Reproduce, create a DRAFT release
+.\release.ps1 -Version 5.5.5 -CheckPublished     # after publishing by hand
+```
+
+`release.ps1` needs a clean `main` equal to `origin/main`, and no existing tag or release
+`v<version>-<revision>`. It builds, runs `verify.ps1 -Reproduce` on the zip, and checks the
+zip's `install.ps1` has the SHA-256 recorded in `tests/installer-check.json`. That file is
+the record of the installer test matrix (check 9), which must be run again whenever
+`install.ps1` changes. It then writes `SHA256SUMS` and creates a draft release with both
+assets. It never publishes.
+
+Before publishing, the maintainer runs a short installer check on the draft's own zip
+(upgrade, same-version re-run, uninstall + fresh install) and adds the result to the
+draft's notes. If it fails, delete the draft (no tag exists yet) and release the next
+revision. Releases are immutable once published.
 
 ## Runbook: adding a new Tesseract version
 
