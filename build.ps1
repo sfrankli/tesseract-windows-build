@@ -208,7 +208,9 @@ try {
         Invoke-Native 'git' @('-C', $VcpkgRoot, 'remote', 'add', 'origin', 'https://github.com/microsoft/vcpkg.git')
     }
     $head = $null
-    $headOut = & git -C $VcpkgRoot rev-parse --verify --quiet 'HEAD^{commit}'
+    $ErrorActionPreference = 'Continue'
+    $headOut = & git -C $VcpkgRoot rev-parse --verify --quiet 'HEAD^{commit}' 2>$null
+    $ErrorActionPreference = 'Stop'
     if ($LASTEXITCODE -eq 0) { $head = ([string]$headOut).Trim() }
     if ($head -ne $vcpkgCommit) {
         Invoke-Native 'git' @('-C', $VcpkgRoot, 'fetch', '--quiet', '--depth', '1', 'origin', $vcpkgCommit)
@@ -459,7 +461,8 @@ finally {
     if ($mapped) {
         Write-Host ''
         Write-Host "Removing the ${Drive}: mapping"
-        & subst.exe "${Drive}:" /D
+        $ErrorActionPreference = 'Continue'
+        & subst.exe "${Drive}:" /D 2>&1 | ForEach-Object { Write-Host $_ }
         if ($LASTEXITCODE -ne 0) { Write-Warning "Couldn't remove the ${Drive}: mapping; run 'subst ${Drive}: /D' by hand." }
     }
 }

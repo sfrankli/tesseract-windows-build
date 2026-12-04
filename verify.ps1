@@ -310,9 +310,12 @@ try {
 
                 # 4. Rebuild there.
                 $psExe = (Get-Process -Id $PID).Path
-                $lines = & $psExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $wt 'build.ps1') -Version $version -Drive $drive.TrimEnd(':') |
-                    ForEach-Object { Write-Host $_; $_ }
-                if ($LASTEXITCODE -ne 0) { throw "the rebuild failed (exit code $LASTEXITCODE)" }
+                $ErrorActionPreference = 'Continue'   # the child's stderr must not throw; its exit code decides
+                $lines = & $psExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $wt 'build.ps1') -Version $version -Drive $drive.TrimEnd(':') 2>&1 |
+                    ForEach-Object { $s = if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message } else { [string]$_ }; Write-Host $s; $s }
+                $rebuildExit = $LASTEXITCODE
+                $ErrorActionPreference = 'Stop'
+                if ($rebuildExit -ne 0) { throw "the rebuild failed (exit code $rebuildExit)" }
                 $zipLine = @($lines | Where-Object { $_ -match '^Zip: (.+)$' }) | Select-Object -Last 1
                 if (-not $zipLine) { throw "the rebuild didn't print its zip path" }
                 $rebuiltZip = ($zipLine -replace '^Zip: ', '').Trim()
@@ -340,7 +343,8 @@ try {
             }
             finally {
                 if ($wt -and (Test-Path -LiteralPath $wt)) {
-                    & git -C $RepoRoot worktree remove --force $wt
+                    $ErrorActionPreference = 'Continue'
+                    & git -C $RepoRoot worktree remove --force $wt 2>&1 | ForEach-Object { Write-Host $_ }
                     if ($LASTEXITCODE -ne 0) {
                         Write-Warning "Couldn't remove the worktree $wt (a process such as mspdbsrv.exe may still hold files in it). Remove it later with: git worktree remove --force `"$wt`""
                     }

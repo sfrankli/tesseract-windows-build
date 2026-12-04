@@ -14,8 +14,11 @@ function Invoke-Native {
         [string[]]$ArgumentList = @(),
         [int[]]$AllowedExitCodes = @(0)
     )
+    # Windows PowerShell 5.1 turns a native program's stderr into error records when output
+    # is redirected; with 'Stop' those would throw. Only the exit code decides (SPEC 7).
+    $ErrorActionPreference = 'Continue'
     Write-Host "> $FilePath $($ArgumentList -join ' ')" -ForegroundColor DarkGray
-    & $FilePath @ArgumentList
+    & $FilePath @ArgumentList 2>&1 | ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { Write-Host $_.Exception.Message } else { $_ } }
     $code = $LASTEXITCODE
     if ($AllowedExitCodes -notcontains $code) {
         throw "'$FilePath $($ArgumentList -join ' ')' failed with exit code $code"
@@ -28,7 +31,8 @@ function Get-NativeOutput {
         [Parameter(Mandatory = $true)][string]$FilePath,
         [string[]]$ArgumentList = @()
     )
-    $out = & $FilePath @ArgumentList
+    $ErrorActionPreference = 'Continue'   # see Invoke-Native
+    $out = & $FilePath @ArgumentList 2>&1 | ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { Write-Host $_.Exception.Message } else { $_ } }
     if ($LASTEXITCODE -ne 0) {
         throw "'$FilePath $($ArgumentList -join ' ')' failed with exit code $LASTEXITCODE"
     }
